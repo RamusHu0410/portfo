@@ -5,27 +5,27 @@ type ActionProps = {
   label: string
   /** Leave empty and the button still renders, it just is not clickable. */
   href: string
-  variant?: 'gold' | 'ghost' | 'plate'
+  variant?: 'solid' | 'outline'
   icon?: IconName
   className?: string
   /** Makes this a real <button> instead of a link. Ignored when `href` is set. */
   onClick?: () => void
 }
 
-/** A call to action, in one of three weights. */
+/** A call to action: solid ink for the main one, an outline for the rest. */
 export default function Action({
   label,
   href,
-  variant = 'gold',
+  variant = 'solid',
   icon,
   className = '',
   onClick,
 }: ActionProps) {
-  const base = variant === 'plate' ? 'btn-plate' : `btn btn-${variant}`
+  const base = `btn btn-${variant}`
   const content = (
     <>
-      {label}
-      {icon ? <Icon name={icon} size={17} /> : null}
+      <span className="min-w-0 truncate">{label}</span>
+      {icon ? <Icon name={icon} size={16} /> : null}
     </>
   )
 

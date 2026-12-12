@@ -1,51 +1,36 @@
 import type { ElementType, ReactNode } from 'react'
 
 /**
- * What the content is written on. Each is drawn in `styles/theme.css`.
+ * The surfaces content sits on. Each is drawn in `styles/theme.css`.
  *
- *   sheet     plain bracketed sheet (the original panel)
- *   sticky    sticky note, taped at the top
- *   index     index card, pinned with a brass tack
- *   torn      a page torn out of a book — wrap it in `.drop-paper` for its shadow
- *   clipping  a press clipping, taped at both top corners
- *   envelope  an envelope with its flap down; a `.coin` inside becomes the wax seal
- *   postcard  airmail border, stamp and postmark
- *   ticket    a concert ticket with notched sides — wrap it in `.drop-paper` for its shadow
+ *   card     the default: a lighter surface and the smallest shadow
+ *   inset    pressed into the page, for quiet side notes and locked items
+ *   feature  a card warmed toward brass at its foot, for a statement
+ *   dark     a night band, for work with dark artwork (the Hanzo section)
+ *
+ * All four sit at the same elevation: a shadow says how high something is,
+ * not how important it is (Refactoring UI §6.2).
  */
-export type PanelVariant =
-  | 'sheet'
-  | 'sticky'
-  | 'index'
-  | 'torn'
-  | 'clipping'
-  | 'envelope'
-  | 'postcard'
-  | 'ticket'
+export type PanelVariant = 'card' | 'inset' | 'feature' | 'dark'
 
 type PanelProps = {
   children: ReactNode
   className?: string
   variant?: PanelVariant
-  /** The four corner marks. On by default for `sheet` only, the others draw their own detail. */
-  brackets?: boolean
   as?: ElementType
   id?: string
+  'aria-labelledby'?: string
 }
 
-/** A holder for a block of content: a piece of paper set on the page. */
 export default function Panel({
   children,
   className = '',
-  variant = 'sheet',
-  brackets = variant === 'sheet',
+  variant = 'card',
   as: Tag = 'div',
-  id,
+  ...rest
 }: PanelProps) {
   return (
-    <Tag
-      id={id}
-      className={`panel holder-${variant} ${brackets ? 'brackets' : ''} ${className}`}
-    >
+    <Tag className={`panel panel-${variant} ${className}`} {...rest}>
       {children}
     </Tag>
   )

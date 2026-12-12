@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import Icon, { type IconName } from './Icon'
 
 type TraitProps = {
@@ -78,15 +79,26 @@ export default function Traits({
         ))}
       </div>
 
-      <div id={noteId} className="trait-note mt-5" aria-live="polite">
-        {shown ? (
-          // Keyed on the open keyword so each note fades in as it arrives.
-          <p key={open} className="trait-note-in">
-            <span className="point-lead">{shown.props.label}</span> {shown.props.children}
-          </p>
-        ) : (
-          <p className="trait-note-idle">Hover or tap a keyword</p>
-        )}
+      <div id={noteId} className="trait-note mt-6" aria-live="polite">
+        {/* Keyed on the open keyword, so each note slides in as the last leaves. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p
+            key={open ?? 'idle'}
+            className={shown ? '' : 'trait-note-idle'}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {shown ? (
+              <>
+                <span className="point-lead">{shown.props.label}</span> {shown.props.children}
+              </>
+            ) : (
+              '[ hover or tap a keyword ]'
+            )}
+          </motion.p>
+        </AnimatePresence>
       </div>
     </div>
   )

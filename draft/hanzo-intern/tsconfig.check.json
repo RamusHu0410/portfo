@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.app.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "tsBuildInfoFile": null,
+    "rootDirs": ["../../src", "./src"]
+  },
+  "include": ["../../src", "./src"],
+  "exclude": ["../../src/pages/StemPage.tsx"]
+}

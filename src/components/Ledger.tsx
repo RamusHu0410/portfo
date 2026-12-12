@@ -34,7 +34,7 @@ export function LedgerRow({ label, value, href = '' }: LedgerRowProps) {
       <td>
         <Linkable
           href={href}
-          linkedClassName="text-brass-deep underline decoration-brass-soft underline-offset-4 transition-colors hover:text-brass"
+          linkedClassName="text-link"
         >
           {value}
         </Linkable>

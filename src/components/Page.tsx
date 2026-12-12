@@ -15,6 +15,8 @@ export default function Page({ title, children }: PageProps) {
   }, [title])
 
   return (
-    <main className="page-enter relative z-10 mx-auto max-w-5xl px-6 pt-16 pb-4">{children}</main>
+    <main className="relative z-10 mx-auto max-w-5xl px-6 pt-12 pb-4 sm:px-12 sm:pt-24 lg:px-16">
+      {children}
+    </main>
   )
 }

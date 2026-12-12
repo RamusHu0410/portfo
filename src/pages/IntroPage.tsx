@@ -1,18 +1,20 @@
 import Action from '../components/Action'
-import CoffeeRing from '../components/CoffeeRing'
 import DossierCard from '../components/DossierCard'
-import Flourish from '../components/Flourish'
-import Ledger, { LedgerRow } from '../components/Ledger'
-import Ornament from '../components/Ornament'
+import Collapsible from '../components/Collapsible'
+import HanzoBadge from '../components/HanzoBadge'
+import Headline from '../components/Headline'
+import HeroFigure from '../components/HeroFigure'
 import Page from '../components/Page'
 import PageNav from '../components/PageNav'
 import Panel from '../components/Panel'
-import Reveal from '../components/Reveal'
+import Reveal, { RevealGroup, RevealItem } from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
+import Timeline, { type TimelineEntry } from '../components/Timeline'
 import Traits, { Trait } from '../components/Traits'
 import WingAction from '../components/WingAction'
 
 /**
- * The Intro page. Everything you see is placeholder — edit the text below.
+ * The Intro page. Edit the text below.
  *
  * Links: every `href` here can point anywhere. Empty (`href=""`) means the
  * element is not a link at all; it still renders, it just is not clickable.
@@ -20,152 +22,158 @@ import WingAction from '../components/WingAction'
  *   '/music'            another page       'mailto:…'     mail client
  *   'https://…'         external, new tab
  *
- * Decoration: <Reveal> fades a block in on scroll (`delay` staggers a grid),
- * <Ornament label="I" /> rules off a section, and <Flourish> and
- * <CoffeeRing> are pure paper marks. Delete any of them freely.
+ * Motion: <Reveal> rises a block in on scroll (`delay` staggers a grid),
+ * <RevealGroup> brings its <RevealItem>s in one after another, and
+ * <SectionHeading> opens a numbered section.
  */
+/** Club, then role. */
+const CLUBS = [
+  ['Music Council', 'Choir Representative'],
+  ['EconBizChamp', 'Treasurer'],
+  ['French Club', 'Event Organizer, Treasurer, and Secretary'],
+  ['Chinese Chess Club', 'Event Organizer'],
+  ['Computer Programming Club', 'Former Host'],
+  ['Game Development Club', 'Event Organizer'],
+] as const
+
+/**
+ * Additional recognition. The timeline sorts these by year, newest first, and
+ * lists an entry under every year it was earned. `detail` is the extra line
+ * its tooltip shows; the tooltip always shows the years.
+ */
+const RECOGNITION: TimelineEntry[] = [
+  { name: 'Hackathon team leader', years: ['2026'] },
+  { name: 'ARCT performer', years: ['2026'] },
+  { name: 'ARCT music theory', years: ['2026'] },
+  { name: 'ARCT harmony', years: ['2026'] },
+  { name: 'ARCT analysis', years: ['2026'] },
+  { name: 'Bur Oak Music MVP award', years: ['2025', '2026'] },
+  { name: 'Venture Tomorrow', detail: 'President of Tech & Finance', years: ['2025'] },
+  { name: 'UW Fryer Contest', detail: 'Group V, #179', years: ['2025'] },
+  { name: 'UW Galois Contest', detail: 'Group V, #165', years: ['2026'] },
+]
+
 export default function IntroPage() {
   return (
     <Page title="Intro">
       {/* --- Hero ---------------------------------------------------------- */}
-      <Reveal as="section" className="drop-paper relative text-center">
-        <Panel variant="torn" className="mx-auto max-w-4xl px-6 py-14 sm:px-14 sm:py-16">
-        <Flourish className="mx-auto w-32 sm:w-40" />
+      <section className="grid items-center gap-12 pb-6 lg:grid-cols-[1fr_auto]">
+        <div>
+          <Reveal y={12}>
+            <p className="meta">[ Portfolio · 2026 ]</p>
+          </Reveal>
 
-        {/*<p className="eyebrow mt-5">Bur Oak SS, Junoir Student</p>*/}
+          <Headline text="Ramus Hu" className="display mt-6" />
 
-        <h1 className="display mt-6">Ramus Hu</h1>
+          <Reveal delay={250} y={16}>
+            <a
+              href="https://hanzo.ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ui-hover-rise mt-6 inline-block"
+            >
+              <HanzoBadge className="h-[22px] w-auto" />
+            </a>
 
-        <p className="mt-5 text-xl text-brass-deep sm:text-2xl">
-          ARCT musician, experienced full-stack developer
-        </p>
+            <p className="lede mt-6">ARCT musician and Full-Stack Developer.</p>
 
-        <p className="prose-note mx-auto mt-8 max-w-2xl">
-          A high school junoir student with strong sense of initiave and responsibility.
-          <br />
-          Excelling in music and computer science while exploring the intersections between the two fields.
-        </p>
+            <p className="body-copy mt-6">
+              A high school junior with a strong sense of initiative and responsibility, excelling
+              in music and computer science while exploring the intersections between the two
+              fields.
+            </p>
+          </Reveal>
 
-        <div className="mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
-          <WingAction
-            icon="note"
-            label="Music and piano"
-            note="Ramus the accompanist"
-            href="/music"
-            variant="gold"
-          />
-          <WingAction
-            icon="flask"
-            label="STEM side"
-            note="That super nerd"
-            href="/stem"
-            variant="ghost"
-          />
+          <Reveal delay={400} y={16}>
+            {/* The hero's one primary action, and a secondary beside it (Refactoring UI §2.8).
+                The buttons wrap as a pair rather than squeezing their notes onto two lines. */}
+            <div className="mt-12 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <WingAction
+                icon="note"
+                label="Music and piano"
+                note="Ramus the accompanist"
+                href="/music"
+                variant="solid"
+              />
+              <WingAction
+                icon="flask"
+                label="STEM side"
+                note="Code, projects and hackathons"
+                href="/stem"
+                variant="outline"
+              />
+            </div>
+          </Reveal>
         </div>
-        </Panel>
-      </Reveal>
 
-      <Ornament label="I" className="my-16" />
+        <Reveal delay={300} className="justify-self-center lg:justify-self-end">
+          <HeroFigure alt="Line illustration of Ramus standing in a zip-up jacket, one hand in his pocket, the other held open toward the introduction" />
+        </Reveal>
+      </section>
 
-      {/* --- About + field notes -------------------------------------------- */}
-      <section aria-labelledby="about-heading" className="relative grid gap-6 lg:grid-cols-5">
-        <CoffeeRing className="absolute -top-16 -left-24 -z-10 w-56 sm:-left-32 sm:w-72" />
+      {/* --- About, clubs and recognition ------------------------------------ */}
+      <section aria-labelledby="about-heading" className="mt-32">
+        <SectionHeading index="01" id="about-heading" title="Work ethic, values, and personality" />
 
-        <Reveal className="lg:col-span-3">
-          <Panel variant="sticky" className="h-full p-9">
-            <p className="eyebrow">About</p>
+        <Reveal>
+          <Panel className="p-8 sm:p-12">
+            <p className="kicker">About</p>
 
-            <h2 id="about-heading" className="mt-3 text-3xl">
-              Work ethic, values, and personality
-            </h2>
-
-            <hr className="rule my-6" />
-
-            <p className="prose-note">
+            <p className="mt-4 text-2xl leading-snug tracking-tight text-ink">
               Opportunities are only taken by those who are prepared and willing to try.
             </p>
 
-            <Traits className="mt-7">
+            <Traits className="mt-8">
               <Trait icon="shield" label="Resilience">
-                - A failure or a defeat is no reason to abandon a pursuit that could still be worth
-                it.
+                — A failure or a defeat is no reason to abandon a pursuit that could still be
+                worth it.
               </Trait>
               <Trait icon="rings" label="Cooperation">
-                - I am glad to work with anyone, as long as it rests on mutual respect and
+                — I am glad to work with anyone, as long as the work rests on mutual respect and
                 understanding.
               </Trait>
               <Trait icon="seal" label="Reliability">
-                - A promise made and a promise kept is the surest key to success.
+                — A promise made and a promise kept is the surest key to success.
               </Trait>
               <Trait icon="prism" label="Open-minded">
-                - Echo chambers are worth avoiding; every perspective is welcome and considered.
+                — Echo chambers are worth avoiding; every perspective is welcome and considered.
               </Trait>
             </Traits>
           </Panel>
         </Reveal>
 
-        <Reveal delay={120} className="lg:col-span-2">
-          <Panel variant="index" className="h-full p-9">
-            <p className="eyebrow">Achievements</p>
+        {/* --- Additional club leadership -----------------------------------
+            Folded by default, like the recognition below; the header opens it.
+            The club is what a reader scans for, so it leads and the role sits
+            under it in a softer colour; the old layout set the club names as
+            tiny uppercase labels (Refactoring UI §2.5.2, §2.5.4). */}
+        <Reveal className="mt-6">
+          <Collapsible title="Additional club leadership">
+            <dl className="ui-stagger grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+              {CLUBS.map(([club, role]) => (
+                <div key={club}>
+                  <dt className="text-lg leading-snug text-ink">{club}</dt>
+                  <dd className="mt-1 text-base text-muted">{role}</dd>
+                </div>
+              ))}
+            </dl>
+          </Collapsible>
+        </Reveal>
 
-            <hr className="rule my-6" />
-
-            <Ledger wrap>
-              <LedgerRow label="Hackathon team leader" value="2026" href="" />
-              <LedgerRow label="Full RCM piano ARCT diploma" value="2026" href="" />
-              <LedgerRow label="Bur Oak Music MVP award" value="2025, 2026" href="" />
-              <LedgerRow
-                label={
-                  <>
-                    Venture Tomorrow
-                    <span className="ledger-sub">President of Tech & Finance</span>
-                  </>
-                }
-                value="2025"
-                href=""
-              />
-              <LedgerRow label="UW Fryer Contest — Group V, #179" value="2025" href="" />
-              <LedgerRow label="UW Galois Contest — Group V, #165" value="2026" href="" />
-            </Ledger>
-          </Panel>
+        {/* --- Additional recognition ----------------------------------------
+            Folded by default and last in the section, so it stays below the
+            work on the Music and STEM pages; the header opens it. */}
+        <Reveal className="mt-6">
+          <Timeline title="Additional recognition" entries={RECOGNITION} />
         </Reveal>
       </section>
 
-      {/* --- Additional club leadership ------------------------------------- */}
-      <Reveal as="section" aria-labelledby="clubs-heading" className="mt-10">
-        <Panel variant="clipping" className="px-7 py-6">
-          <h2 id="clubs-heading" className="text-2xl">
-            Additional club leadership
-          </h2>
+      {/* --- The two wings: the cross-links to the other pages --------------- */}
+      <section aria-labelledby="wings-heading" className="mt-32">
+        <SectionHeading index="02" id="wings-heading" title="Explore Ramus’ subjects of interest" />
 
-          <hr className="rule my-4" />
-
-          {/* Two columns of three rows on wider screens to keep the block short. */}
-          <div className="grid gap-x-10 md:grid-cols-2">
-            <Ledger>
-              <LedgerRow label="Music Council" value="Choir Representative" />
-              <LedgerRow label="EconBizChamp" value="Treasurer" />
-              <LedgerRow label="French Club" value="Event Organizer, Treasurer, and Secretary" />
-            </Ledger>
-            <Ledger>
-              <LedgerRow label="Chinese Chess Club" value="Event Organizer" />
-              <LedgerRow label="Computer Programming Club" value="Former Host" />
-              <LedgerRow label="Game Development Club" value="Event Organizer" />
-            </Ledger>
-          </div>
-        </Panel>
-      </Reveal>
-
-      <Ornament label="II" className="my-16" />
-
-      {/* --- The two wings — the cross-links to the other pages -------------- */}
-      <section aria-labelledby="wings-heading">
-        <h2 id="wings-heading" className="eyebrow ribbon mb-10 text-center">
-          Explore Ramus' subjects of interest
-        </h2>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          <Reveal className="h-full">
+        <RevealGroup className="grid gap-6 md:grid-cols-2">
+          <RevealItem className="h-full">
             <DossierCard
               icon="note"
               eyebrow="Wing One"
@@ -173,20 +181,18 @@ export default function IntroPage() {
               href="/music"
               action={{ label: 'Open the Music Wing', href: '/music' }}
             >
-
-              Bur Oak Choir cannot lose Ramus, just as the Western cannot lose Jerusalem.{' '}
-
+              Bur Oak Choir cannot lose Ramus, just as the West cannot lose Jerusalem.{' '}
               <img
                 src="/doge.png"
                 alt="doge"
                 width={26}
                 height={26}
-                className="inline-block h-[1.05em] w-auto align-[-0.15em]"
+                className="ui-wiggle inline-block h-[1.05em] w-auto align-[-0.15em]"
               />
             </DossierCard>
-          </Reveal>
+          </RevealItem>
 
-          <Reveal delay={140} className="h-full">
+          <RevealItem className="h-full">
             <DossierCard
               icon="flask"
               eyebrow="Wing Two"
@@ -204,67 +210,69 @@ else:
     print("Nice luck")`}
               </code>
             </DossierCard>
-          </Reveal>
-        </div>
+          </RevealItem>
+        </RevealGroup>
       </section>
 
-      <Ornament label="III" className="my-16" />
-
       {/* --- Contact --------------------------------------------------------- */}
-      <Reveal as="section" aria-labelledby="contact-heading">
-        <Panel variant="postcard" className="flex flex-col items-center px-8 py-12 text-center">
-          <p className="eyebrow">Connect Ramus</p>
+      <section aria-labelledby="contact-heading" className="mt-32">
+        <SectionHeading index="03" id="contact-heading" title="Connect with Ramus">
+          Ramus looks forward to answering your inquiries. There is no such thing as a stupid
+          question.
+        </SectionHeading>
 
-          <h2 id="contact-heading" className="mt-3 text-3xl">
-            Ramus is looking forward to answer your inquiries
-          </h2>
-
-          <p className="prose-note mt-4 max-w-xl indent-0">
-            There is no stupid question
-          </p>
-
-          {/* Two tidy columns, labels left and icons aligned down the right. */}
-          <div className="mt-8 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        {/* The hero already holds the page's one solid button, so every contact
+            here is the secondary rank; email leads by its width (Refactoring UI §2.8). */}
+        <RevealGroup className="grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2" stagger={0.06}>
+          <RevealItem className="sm:col-span-2">
             <Action
               label="ramushu0410@gmail.com"
               href="mailto:ramushu0410@gmail.com"
-              variant="gold"
+              variant="outline"
               icon="mail"
-              className="justify-between sm:col-span-2"
+              className="w-full justify-between"
             />
+          </RevealItem>
+          <RevealItem>
             <Action
               label="(942) 380-5268"
               href="tel:+19423805268"
-              variant="ghost"
+              variant="outline"
               icon="phone"
-              className="justify-between"
+              className="w-full justify-between"
             />
+          </RevealItem>
+          <RevealItem>
             <Action
               label="@ramushu0410"
               href="https://instagram.com/ramushu0410"
-              variant="ghost"
+              variant="outline"
               icon="instagram"
-              className="justify-between"
+              className="w-full justify-between"
             />
+          </RevealItem>
+          <RevealItem>
             <Action
-              label="Github"
+              label="GitHub"
               href="https://github.com/RamusHu0410"
-              variant="ghost"
+              variant="outline"
               icon="github"
-              className="justify-between"
+              className="w-full justify-between"
             />
+          </RevealItem>
+          <RevealItem>
             <Action
               label="LinkedIn"
               href="https://www.linkedin.com/in/ramushu/"
-              variant="ghost"
+              variant="outline"
               icon="linkedin"
-              className="justify-between"
+              className="w-full justify-between"
             />
-          </div>
-        </Panel>
-      </Reveal>
+          </RevealItem>
+        </RevealGroup>
+      </section>
 
-      <div className="mt-16">
+      <div className="mt-32">
         <PageNav
           prev={{ label: 'Achievements', href: '/achievements' }}
           next={{ label: 'Music', href: '/music' }}

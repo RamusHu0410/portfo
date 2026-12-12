@@ -1,7 +1,8 @@
 import { useUnlockOnMount } from '../achievements'
 import Action from '../components/Action'
+import Headline from '../components/Headline'
 import Page from '../components/Page'
-import Panel from '../components/Panel'
+import Reveal from '../components/Reveal'
 
 /** Shown when a URL does not match any page. */
 export default function NotFoundPage() {
@@ -9,21 +10,21 @@ export default function NotFoundPage() {
 
   return (
     <Page title="Not found">
-      <div className="drop-paper">
-      <Panel variant="torn" className="flex flex-col items-center px-8 py-20 text-center">
-        <p className="eyebrow">Off the map</p>
+      <section className="py-16 sm:py-24">
+        <Reveal y={12}>
+          <p className="meta">[ 404 · Off the map ]</p>
+        </Reveal>
 
-        <h1 className="mt-4 text-4xl">No permission granted</h1>
+        <Headline text="No permission granted" className="display mt-6 max-w-4xl" />
 
-        <p className="prose-note mt-4 max-w-md indent-0">
-          Hey what are you doing here? Super bad...
-        </p>
+        <Reveal delay={300} y={16}>
+          <p className="lede mt-6">Hey, what are you doing here? Super bad...</p>
 
-        <div className="mt-9">
-          <Action label="Back to the Intro" href="/" variant="gold" icon="arrowRight" />
-        </div>
-      </Panel>
-      </div>
+          <div className="mt-12">
+            <Action label="Back to the Intro" href="/" variant="solid" icon="arrowRight" />
+          </div>
+        </Reveal>
+      </section>
     </Page>
   )
 }

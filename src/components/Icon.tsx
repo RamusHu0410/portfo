@@ -112,6 +112,8 @@ const paths = {
   play: <path d="M8 5.5v13l10.5-6.5Z" />,
   arrowRight: <path d="M4 12h16m-6-6 6 6-6 6" />,
   arrowLeft: <path d="M20 12H4m6-6-6 6 6 6" />,
+  /* A chevron — more folded away below. */
+  chevronDown: <path d="m6 9 6 6 6-6" />,
 } as const
 
 type IconProps = SVGProps<SVGSVGElement> & {
@@ -119,7 +121,8 @@ type IconProps = SVGProps<SVGSVGElement> & {
   size?: number
 }
 
-export default function Icon({ name, size = 20, ...rest }: IconProps) {
+/** Sizes come from the scale: 12, 16 or 24 (Refactoring UI §3.2, §7.3.1). */
+export default function Icon({ name, size = 16, ...rest }: IconProps) {
   return (
     <svg
       width={size}

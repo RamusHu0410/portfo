@@ -1,3 +1,4 @@
+import { useInView } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { SITES, type Site } from '../hackathons'
 import { BORDERS, FRAME, LAKES, RIVERS, type LonLat } from '../mapData'
@@ -67,6 +68,9 @@ const CITIES: { name: string; at: LonLat; side: 'left' | 'right' }[] = [
 export default function HackathonMap({ sites = SITES }: { sites?: Site[] }) {
   const [open, setOpen] = useState<string | null>(null)
   const root = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  // The crests drop in, one after another, once the map is on screen (CSS).
+  const shown = useInView(root, { once: true, margin: '0px 0px -15% 0px' })
 
   // A tapped card closes when you tap elsewhere or press Escape.
   useEffect(() => {
@@ -91,8 +95,19 @@ export default function HackathonMap({ sites = SITES }: { sites?: Site[] }) {
     return { ...site, x, y, px: x + dx, py: y + dy }
   })
 
+  // On a phone the chart would shrink until its labels were 4 px and the
+  // Toronto crests overlapped (Refactoring UI §7.3.2). Instead it keeps a
+  // readable width and pans sideways; it opens on the westernmost crest.
+  const firstCrest = Math.min(...placed.map((s) => s.px / W))
+  useEffect(() => {
+    const el = scroller.current
+    if (!el || el.scrollWidth <= el.clientWidth) return
+    el.scrollLeft = Math.max(0, firstCrest * el.scrollWidth - 32)
+  }, [firstCrest])
+
   return (
-    <div ref={root} className="hack-map">
+    <div ref={scroller} className="hack-map-scroll">
+    <div ref={root} className="hack-map" data-shown={shown || undefined}>
       <svg
         className="hack-map-art"
         viewBox={`0 0 ${W} ${H}`}
@@ -167,9 +182,12 @@ export default function HackathonMap({ sites = SITES }: { sites?: Site[] }) {
 
         {/* Compass rose and scale, lower right over New York. */}
         <g transform={`translate(${W - 58} ${H - 92})`}>
-          <circle r="20" className="hm-rose-ring" />
-          <path d="M0-28 4.5-4.5 0 0-4.5-4.5Z" className="hm-rose-n" />
-          <path d="M0 28 4.5 4.5 0 0-4.5 4.5Z M-28 0-4.5-4.5 0 0-4.5 4.5Z M28 0 4.5-4.5 0 0 4.5 4.5Z" className="hm-rose-arm" />
+          {/* Swings round to north once the map is in view (CSS). */}
+          <g className="hm-rose">
+            <circle r="20" className="hm-rose-ring" />
+            <path d="M0-28 4.5-4.5 0 0-4.5-4.5Z" className="hm-rose-n" />
+            <path d="M0 28 4.5 4.5 0 0-4.5 4.5Z M-28 0-4.5-4.5 0 0-4.5 4.5Z M28 0 4.5-4.5 0 0 4.5 4.5Z" className="hm-rose-arm" />
+          </g>
           <text y="-34" className="hm-label hm-label-region">
             N
           </text>
@@ -202,7 +220,7 @@ export default function HackathonMap({ sites = SITES }: { sites?: Site[] }) {
           >
             <button
               type="button"
-              className="hm-pin coin"
+              className="hm-pin"
               aria-describedby={tipId}
               aria-expanded={open === s.id}
               onClick={() => setOpen((cur) => (cur === s.id ? null : s.id))}
@@ -220,6 +238,7 @@ export default function HackathonMap({ sites = SITES }: { sites?: Site[] }) {
           </div>
         )
       })}
+    </div>
     </div>
   )
 }

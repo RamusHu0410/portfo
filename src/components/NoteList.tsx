@@ -1,10 +1,10 @@
 import { Children, cloneElement, isValidElement, type ReactNode } from 'react'
 import Linkable from './Linkable'
 
-/** Stacked tan cards, in the manner of the EVIDENCE clues. */
+/** A numbered list of short notes, kept apart by space rather than rules (Refactoring UI §8.5.3). */
 export default function NoteList({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="space-y-6">
       {Children.map(children, (child, i) =>
         isValidElement<NoteProps>(child) ? cloneElement(child, { index: i + 1 }) : child,
       )}
@@ -23,18 +23,18 @@ type NoteProps = {
 
 export function Note({ label, href = '', index, children }: NoteProps) {
   return (
-    <li className="card-sunk">
+    <li>
       <div className="flex items-baseline justify-between gap-4">
         <Linkable
           href={href}
-          className="text-[0.825rem] tracking-[0.16em] text-ink-soft uppercase"
-          linkedClassName="transition-colors hover:text-brass-deep"
+          className="kicker text-ink-soft"
+          linkedClassName="transition-colors hover:text-accent"
         >
           {label}
         </Linkable>
-        {index ? <span className="text-[0.825rem] text-ink-faint">#{index}</span> : null}
+        {index ? <span className="meta">[ {String(index).padStart(2, '0')} ]</span> : null}
       </div>
-      <p className="mt-1.5 text-[1.14rem] text-ink">{children}</p>
+      <p className="mt-2 text-base text-ink">{children}</p>
     </li>
   )
 }

@@ -2,55 +2,63 @@ import { useState } from 'react'
 import { ACHIEVEMENTS, resetAchievements, useUnlocked } from '../achievements'
 import type { Achievement } from '../achievements'
 import Action from '../components/Action'
-import Flourish from '../components/Flourish'
+import Headline from '../components/Headline'
 import Icon from '../components/Icon'
-import Ornament from '../components/Ornament'
 import Page from '../components/Page'
 import PageNav from '../components/PageNav'
 import Panel from '../components/Panel'
-import Reveal from '../components/Reveal'
+import Reveal, { RevealGroup, RevealItem } from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
 
-/** One card in the case. Locked cards keep both the glyph and the how-to sealed. */
-function AchievementCard({ achievement, unlocked }: { achievement: Achievement; unlocked: boolean }) {
+/** One card in the case. Locked cards keep both the glyph and the how-to hidden. */
+function AchievementCard({
+  achievement,
+  unlocked,
+  index,
+}: {
+  achievement: Achievement
+  unlocked: boolean
+  index: number
+}) {
   return (
-    <Panel variant="sticky" className="flex h-full items-start gap-5 p-7">
-      <span aria-hidden="true" className="relative shrink-0">
-        <span
-          className={`coin size-14 ${unlocked ? '' : 'coin-sunk'}`}
-        >
-          {unlocked ? (
-            <Icon name={achievement.icon} size={26} />
-          ) : (
-            <span className="text-2xl leading-none">?</span>
-          )}
-        </span>
-
-        {unlocked && (
-          <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border border-brass-soft bg-brass text-parchment-light shadow-1">
-            <Icon name="check" size={13} strokeWidth={2.6} />
-          </span>
+    <Panel
+      variant={unlocked ? 'card' : 'inset'}
+      className="group flex h-full items-start gap-4 p-6"
+    >
+      <span
+        aria-hidden="true"
+        className={`ui-glyph grid size-12 shrink-0 place-items-center rounded-full ${
+          unlocked
+            ? 'bg-ink text-paper'
+            : 'border border-dashed border-rule-strong text-muted'
+        }`}
+      >
+        {/* The glyph springs in when it is earned; a sealed "?" wiggles when hovered. */}
+        {unlocked ? (
+          <Icon name={achievement.icon} size={24} className="ui-pop" />
+        ) : (
+          <span className="ui-wiggle inline-block font-mono text-base leading-none">?</span>
         )}
       </span>
 
       <div className="min-w-0 flex-1">
-        <h3 className="text-xl">{achievement.name}</h3>
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="text-2xl tracking-tight">{achievement.name}</h3>
+          <span className="meta">[ {String(index + 1).padStart(2, '0')} ]</span>
+        </div>
 
-        {/* The completion mark: a struck tick, so an earned card reads as done
-            at a glance rather than only by its glyph. */}
         <p
-          className={`eyebrow mt-2 flex items-center gap-1.5 text-[0.7rem] ${
-            unlocked ? 'text-brass-deep' : ''
-          }`}
+          className={`kicker mt-2 flex items-center gap-2 ${unlocked ? 'text-accent' : ''}`}
         >
-          {unlocked && <Icon name="check" size={13} strokeWidth={2.4} />}
+          {unlocked && <Icon name="check" size={12} strokeWidth={2} />}
           {unlocked ? 'Completed' : 'Locked'}
         </p>
 
-        <p className="prose-note mt-3">
+        <p className="body-copy mt-3 text-base">
           {unlocked ? (
             achievement.how
           ) : (
-            <span className="text-ink-faint italic">Still sealed. Find it yourself.</span>
+            <span className="text-muted italic">Still sealed. Find it yourself.</span>
           )}
         </p>
       </div>
@@ -60,7 +68,7 @@ function AchievementCard({ achievement, unlocked }: { achievement: Achievement; 
 
 /**
  * Clearing is irreversible, so it asks once before it does it. Nothing to clear
- * means nothing is shown — an empty case needs no button.
+ * means nothing is shown; an empty case needs no button.
  */
 function ClearAchievements({ earned }: { earned: number }) {
   const [asking, setAsking] = useState(false)
@@ -68,31 +76,43 @@ function ClearAchievements({ earned }: { earned: number }) {
   if (earned === 0) return null
 
   return (
-    <Panel variant="index" className="mt-12 flex flex-col items-center gap-4 px-8 py-8 text-center">
-      <h2 className="eyebrow">Clear achievements</h2>
-
-      <p className="prose-note max-w-md">
-        Locks all {earned} of them again and forgets this visit, so the case can be found from the
-        start. This cannot be undone.
-      </p>
-
-      {asking ? (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Action
-            label="Yes, clear them"
-            href=""
-            variant="gold"
-            onClick={() => {
-              resetAchievements()
-              setAsking(false)
-            }}
-          />
-          <Action label="Keep them" href="" variant="ghost" onClick={() => setAsking(false)} />
+    <Reveal className="mt-12">
+      <Panel
+        variant="inset"
+        className="flex flex-col gap-6 p-8 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <h2 className="kicker">Clear achievements</h2>
+          <p className="body-copy mt-2 text-base">
+            {earned === 1 ? 'Locks it again' : `Locks all ${earned} of them again`} and forgets
+            this visit, so the case can be found from the start. This cannot be undone.
+          </p>
         </div>
-      ) : (
-        <Action label="Clear achievements" href="" variant="ghost" onClick={() => setAsking(true)} />
-      )}
-    </Panel>
+
+        {asking ? (
+          <div className="ui-rise flex flex-wrap items-center gap-3">
+            <Action
+              label="Yes, clear them"
+              href=""
+              variant="solid"
+              onClick={() => {
+                resetAchievements()
+                setAsking(false)
+              }}
+            />
+            <Action label="Keep them" href="" variant="outline" onClick={() => setAsking(false)} />
+          </div>
+        ) : (
+          <Action
+            label="Clear achievements"
+            href=""
+            variant="outline"
+            className="ui-rise"
+            onClick={() => setAsking(true)}
+          />
+        )}
+      </Panel>
+    </Reveal>
   )
 }
 
@@ -103,33 +123,56 @@ export default function AchievementsPage() {
 
   return (
     <Page title="Achievements">
-      <Reveal as="header" className="drop-paper text-center">
-        <Panel variant="torn" className="mx-auto max-w-4xl px-6 py-14 sm:px-14 sm:py-16">
-        <Flourish className="mx-auto w-32 sm:w-40" />
+      <header>
+        <Reveal y={12}>
+          <p className="meta">[ The Case ]</p>
+        </Reveal>
 
-        <p className="eyebrow mt-5">The Case</p>
+        <Headline text="Achievements" className="display mt-6" />
 
-        <h1 className="display mt-5">Achievements</h1>
+        <Reveal delay={250} y={16}>
+          <p className="lede mt-6 max-w-2xl">Small things found while wandering the file.</p>
+        </Reveal>
+      </header>
 
-        <p className="prose-note mx-auto mt-7 max-w-2xl">
-          Small things found while wandering the file. {earned} of {ACHIEVEMENTS.length} unlocked.
-        </p>
-        </Panel>
-      </Reveal>
+      <section aria-labelledby="case-heading" className="mt-24">
+        <SectionHeading
+          index="01"
+          id="case-heading"
+          title="Found so far"
+          aside={
+            <span className="meta">
+              [ {earned} / {ACHIEVEMENTS.length} unlocked ]
+            </span>
+          }
+        />
 
-      <Ornament label="I" className="my-16" />
+        {/* A thin bar of how much of the case is found. */}
+        <Reveal className="mb-8">
+          <div className="h-1 overflow-hidden rounded-full bg-sunk">
+            <div
+              className="ui-shimmer h-full rounded-full bg-accent transition-[width] duration-700 ease-out-soft"
+              style={{ width: `${(earned / ACHIEVEMENTS.length) * 100}%` }}
+            />
+          </div>
+        </Reveal>
 
-      <section aria-label="Achievements" className="grid gap-6 md:grid-cols-2">
-        {ACHIEVEMENTS.map((achievement, index) => (
-          <Reveal key={achievement.id} delay={index % 2 === 0 ? 0 : 120} className="h-full">
-            <AchievementCard achievement={achievement} unlocked={unlocked.includes(achievement.id)} />
-          </Reveal>
-        ))}
+        <RevealGroup className="grid gap-6 md:grid-cols-2" stagger={0.07}>
+          {ACHIEVEMENTS.map((achievement, index) => (
+            <RevealItem key={achievement.id} className="h-full">
+              <AchievementCard
+                achievement={achievement}
+                unlocked={unlocked.includes(achievement.id)}
+                index={index}
+              />
+            </RevealItem>
+          ))}
+        </RevealGroup>
+
+        <ClearAchievements earned={earned} />
       </section>
 
-      <ClearAchievements earned={earned} />
-
-      <div className="mt-16">
+      <div className="mt-32">
         <PageNav prev={{ label: 'STEM', href: '/stem' }} next={{ label: 'Intro', href: '/' }} />
       </div>
     </Page>

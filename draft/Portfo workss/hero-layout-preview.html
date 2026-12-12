@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero layout draft</title>
+<style>
+  :root { --parchment:#efe9d8; --surface:#fdfbf5; --ink:#33291f; --brass:#6a5b35; --brass-soft:#b5a785; --rule:#ded2b2; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--parchment); color:var(--ink); font-family: Georgia, serif; min-height:100vh; position:relative; }
+  /* Watermark, as on the real site. */
+  body::before { content:""; position:fixed; inset:0; background:url("../Assets/Portfo pic.png") center/min(70vmin,520px) no-repeat; opacity:.06; mix-blend-mode:multiply; pointer-events:none; }
+  .note { position:fixed; top:8px; left:8px; right:8px; text-align:center; font:12px sans-serif; color:var(--brass); z-index:5; }
+  .hero { position:relative; max-width:1150px; margin:0 auto; padding:72px 28px; display:grid; grid-template-columns: 1.4fr 1fr; gap:40px; align-items:center; min-height:100vh; }
+  .text h1 { font-size:clamp(3rem,6vw,5rem); margin:0 0 16px; letter-spacing:.01em; }
+  .text .title { font-size:1.5rem; color:var(--brass); margin:0 0 24px; }
+  .text p { max-width:34rem; line-height:1.7; color:#5c5145; margin:0 0 32px; }
+  .btns { display:flex; gap:14px; flex-wrap:wrap; }
+  .btn { padding:14px 22px; border:1px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--ink); }
+  .btn.gold { background:var(--brass); color:#f6f1e3; }
+  /* Right column: the figure on a medallion. */
+  .figure { position:relative; aspect-ratio:3/4; display:flex; align-items:flex-end; justify-content:center; }
+  .disc { position:absolute; left:6%; right:6%; top:8%; aspect-ratio:1; border-radius:50%; background:var(--surface); box-shadow: inset 0 1px 0 #fff, 0 4px 0 -1px var(--rule), 0 6px 0 -1px var(--brass-soft); }
+  .disc::after { content:""; position:absolute; inset:5%; border-radius:50%; border:1.4px solid var(--brass-soft); }
+  .figure img { position:relative; width:100%; height:auto; max-height:100%; object-fit:contain; object-position:bottom; }
+  .caption { position:absolute; bottom:-6px; left:0; right:0; text-align:center; font-style:italic; color:var(--brass); }
+  @media (max-width: 800px) {
+    .hero { grid-template-columns:1fr; min-height:auto; }
+    .figure { order:-1; max-width:320px; margin:0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="note">Layout draft only. The photo on the right is a placeholder. The finished figure will replace it, drawn as brass line art.</div>
+<section class="hero">
+  <div class="text">
+    <h1>Ramus Hu</h1>
+    <p class="title">ARCT musician, experienced full-stack developer</p>
+    <p>A high school junior student with strong sense of initiative and responsibility. Excelling in music and computer science while exploring the intersections between the two fields.</p>
+    <div class="btns">
+      <a class="btn gold" href="#">Music and piano</a>
+      <a class="btn" href="#">STEM side</a>
+    </div>
+  </div>
+  <div class="figure">
+    <div class="disc"></div>
+    <img src="../Assets/Face.png" alt="Placeholder for the presenting figure">
+    <div class="caption">Come in, let me introduce myself.</div>
+  </div>
+</section>
+</body>
+</html>

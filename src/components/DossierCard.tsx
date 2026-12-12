@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import Action from './Action'
 import Icon, { type IconName } from './Icon'
 import Linkable from './Linkable'
 import Panel from './Panel'
+import TiltCard from './TiltCard'
 
 type DossierCardProps = {
   icon: IconName
@@ -10,16 +10,13 @@ type DossierCardProps = {
   title: string
   /** Makes the whole card clickable. Leave empty for no link. */
   href?: string
-  /** The button at the foot of the card. Omit to hide it. */
+  /** The link at the foot of the card. Omit to hide it. */
   action?: { label: string; href: string }
   /** The blurb. */
   children: ReactNode
 }
 
-/**
- * The large signpost card, modelled on the Field Guide panel: a centred
- * glyph, a letterspaced label, a line of copy, and one clear way onward.
- */
+/** A large signpost card: a glyph, a label, a title, a blurb, one way onward. */
 export default function DossierCard({
   icon,
   eyebrow,
@@ -31,41 +28,44 @@ export default function DossierCard({
   const clickable = Boolean(href.trim())
 
   return (
-    <Panel
-      variant="envelope"
-      as="article"
-      className={`relative flex h-full flex-col items-center p-9 text-center ${
-        clickable ? 'lift' : ''
-      }`}
-    >
-      <span className="coin glyph size-16">
-        <Icon name={icon} size={30} />
-      </span>
-
-      <p className="eyebrow mt-5">{eyebrow}</p>
-
-      <h3 className="mt-2 text-3xl">
-        <Linkable
-          href={href}
-          className="text-ink"
-          linkedClassName="stretched transition-colors hover:text-brass-deep"
-        >
-          {title}
-        </Linkable>
-      </h3>
-
-      {/* The blurb takes whatever height is left over and sits centred in it,
-          so a short line of copy lines up with a taller neighbour's body
-          instead of clinging to the title. */}
-      <div className="mt-4 flex flex-1 items-center">
-        <p className="prose-note max-w-sm">{children}</p>
-      </div>
-
-      {action ? (
-        <div className="relative z-2 mt-7">
-          <Action label={action.label} href={action.href} variant="gold" />
+    <TiltCard className="h-full rounded-md" max={4}>
+      <Panel
+        as="article"
+        className={`group flex h-full flex-col p-8 sm:p-12 ${clickable ? 'lift' : ''}`}
+      >
+        <div className="flex items-center justify-between">
+          {/* A 24 px icon set in a shape, not blown up (Refactoring UI §7.3.1). */}
+          <span className="ui-glyph ui-glyph-turn grid size-12 place-items-center rounded-full bg-sunk text-accent transition-colors duration-300 group-hover:bg-ink group-hover:text-paper">
+            <Icon name={icon} size={24} />
+          </span>
+          <p className="kicker">{eyebrow}</p>
         </div>
-      ) : null}
-    </Panel>
+
+        <h3 className="mt-12 text-4xl tracking-tight sm:text-5xl">
+          <Linkable href={href} linkedClassName="stretched">
+            {title}
+          </Linkable>
+        </h3>
+
+        <div className="body-copy mt-4 flex-1">{children}</div>
+
+        {action ? (
+          // Set off by space, not a rule (§8.5.3); the arrow sits a step
+          // softer than its label (§2.7.1).
+          <div className="relative z-2 mt-8 flex items-center justify-between">
+            <Linkable
+              href={action.href}
+              className="font-sans text-sm font-medium text-ink"
+              linkedClassName="transition-colors hover:text-accent"
+            >
+              {action.label}
+            </Linkable>
+            <span className="grid size-8 place-items-center rounded-full bg-sunk text-muted transition-all duration-300 ease-out-soft group-hover:translate-x-1 group-hover:bg-ink group-hover:text-paper">
+              <Icon name="arrowRight" size={16} />
+            </span>
+          </div>
+        ) : null}
+      </Panel>
+    </TiltCard>
   )
 }

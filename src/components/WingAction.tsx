@@ -9,21 +9,20 @@ type WingActionProps = {
   note?: string
   /** Leave empty and the button still renders, it just is not clickable. */
   href: string
-  variant?: 'gold' | 'ghost'
+  variant?: 'solid' | 'outline'
   className?: string
 }
 
 /**
- * The paired hero buttons — a stamped line-art seal, a label, a whispered
- * subtitle, and an arrow that steps forward on hover. Used for the two wings
- * on the Intro.
+ * The paired hero buttons: a round glyph, a label, a small mono note, and an
+ * arrow that steps forward on hover. Used for the two wings on the Intro.
  */
 export default function WingAction({
   icon,
   label,
   note,
   href,
-  variant = 'gold',
+  variant = 'solid',
   className = '',
 }: WingActionProps) {
   return (
@@ -33,7 +32,7 @@ export default function WingAction({
       as="span"
     >
       <span className="btn-wing-seal">
-        <Icon name={icon} size={20} />
+        <Icon name={icon} size={16} />
       </span>
 
       <span className="btn-wing-text">
@@ -41,7 +40,7 @@ export default function WingAction({
         {note ? <span className="btn-wing-note">{note}</span> : null}
       </span>
 
-      <Icon name="arrowRight" size={18} className="btn-wing-arrow" />
+      <Icon name="arrowRight" size={16} className="btn-wing-arrow" />
     </Linkable>
   )
 }

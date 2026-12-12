@@ -2,28 +2,38 @@ import type { ReactNode } from 'react'
 import Icon from './Icon'
 import Linkable from './Linkable'
 import Panel from './Panel'
+import ParallaxImage from './ParallaxImage'
+import TiltCard from './TiltCard'
 
-/** A small letterspaced chip. `href` empty = not a link. */
+/** A small chip. `href` empty = not a link. */
 export type Tag = { label: string; href: string }
 
 type EntryCardProps = {
   title: string
-  /** Right-aligned line beside the title: a year, a venue, a status. */
+  /** Above the title in mono: a year, a venue, a status. */
   meta: string
   /** Makes the whole card clickable. Leave empty for no link. */
   href?: string
   tags?: Tag[]
-  /** A link inside the card, below a hairline. Omit to hide the row. */
+  /** A link at the foot of the card. Omit to hide the row. */
   action?: { label: string; href: string }
-  /** A still pasted onto the card, e.g. a frame from a recording. */
+  /** A still at the top of the card, e.g. a frame from a recording. */
   image?: { src: string; alt: string; /** Overlay a play mark (for recordings). */ play?: boolean }
   /** Featured layout: on wider screens the image sits beside the text. */
   wide?: boolean
+  /** Lean toward the cursor in 3D (mouse only, never under reduced motion). */
+  tilt?: boolean
   /** The blurb. */
   children: ReactNode
 }
 
-/** One item in a grid — a piece, a recording, a project. */
+/**
+ * One item in a grid: a piece, a recording, a project.
+ *
+ * Refactoring UI notes: the image, body and link are kept apart by space and
+ * by the image's own edge, not by divider lines (§8.5.3); the link is the
+ * tertiary rank, plain text with a softer arrow (§2.8.a, §2.7.1).
+ */
 export default function EntryCard({
   title,
   meta,
@@ -32,42 +42,33 @@ export default function EntryCard({
   action,
   image,
   wide = false,
+  tilt = false,
   children,
 }: EntryCardProps) {
   const clickable = Boolean(href.trim())
   const sideBySide = wide && Boolean(image)
 
-  return (
+  const card = (
     <Panel
-      variant="sticky"
       as="article"
-      className={`group relative flex h-full flex-col p-7 pt-8 ${
-        sideBySide ? 'md:flex-row md:items-center md:gap-10 md:p-9' : ''
+      className={`group flex h-full flex-col overflow-hidden ${
+        sideBySide ? 'md:flex-row md:items-stretch' : ''
       } ${clickable ? 'lift' : ''}`}
     >
       {image ? (
-        /* A print pasted onto the note: white border, a slight tilt that
-           straightens on hover, and a play mark when the card is a link. */
         <figure
-          className={`relative mb-6 -rotate-1 rounded-sm bg-white p-1.5 shadow-md transition-transform duration-300 group-hover:rotate-0 ${
-            sideBySide ? 'md:mb-0 md:w-[55%] md:shrink-0' : ''
-          }`}
+          className={`image-edge relative shrink-0 ${sideBySide ? 'md:w-1/2' : ''}`}
         >
-          <img
+          <ParallaxImage
             src={image.src}
             alt={image.alt}
-            loading="lazy"
-            decoding="async"
             width={1280}
             height={720}
-            className="aspect-video w-full rounded-[2px] object-cover sepia-[.25]"
+            className={`aspect-video ${sideBySide ? 'md:aspect-auto md:h-full md:min-h-64' : ''}`}
           />
           {clickable && image.play ? (
-            <span
-              className="absolute inset-0 grid place-items-center opacity-80 transition-opacity group-hover:opacity-100"
-              aria-hidden="true"
-            >
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm">
+            <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
+              <span className="ui-ring grid size-12 place-items-center rounded-full bg-surface text-ink shadow-3 transition-transform duration-300 ease-out-soft group-hover:scale-110">
                 <Icon name="play" size={24} fill="currentColor" />
               </span>
             </span>
@@ -75,26 +76,29 @@ export default function EntryCard({
         </figure>
       ) : null}
 
-      <div className={`flex flex-1 flex-col ${sideBySide ? 'md:self-stretch md:justify-center' : ''}`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="text-2xl text-brass-deep">
-            <Linkable href={href} linkedClassName="stretched transition-colors hover:text-brass">
-              {title}
-            </Linkable>
-          </h3>
-          <span className="eyebrow eyebrow-muted shrink-0">{meta}</span>
-        </div>
+      <div className={`flex flex-1 flex-col p-6 sm:p-8 ${sideBySide ? 'md:justify-center' : ''}`}>
+        <p className="meta">[ {meta} ]</p>
 
-        <p className="prose-note mt-3 text-[1.24rem]">{children}</p>
+        <h3 className={`mt-3 ${wide ? 'text-3xl sm:text-4xl' : 'text-2xl'} tracking-tight`}>
+          <Linkable
+            href={href}
+            linkedClassName="stretched transition-colors group-hover:text-accent-deep"
+          >
+            {title}
+          </Linkable>
+        </h3>
+
+        <p className="body-copy mt-4">{children}</p>
 
         {tags.length > 0 ? (
-          <ul className="relative z-2 mt-5 flex flex-wrap gap-2">
+          <ul className="relative z-2 mt-6 flex flex-wrap gap-2">
             {tags.map((tag, i) => (
               <li key={`${tag.label}-${i}`}>
+                {/* A change of background sets a chip apart; it needs no border too (§8.5.2). */}
                 <Linkable
                   href={tag.href}
-                  className="inline-block rounded-full border border-rule px-3.5 py-1 text-[0.8rem] tracking-[0.14em] text-ink-faint uppercase"
-                  linkedClassName="transition-colors hover:border-brass-soft hover:text-brass-deep"
+                  className="inline-block rounded-full bg-sunk px-3 py-1 font-mono text-xs text-muted"
+                  linkedClassName="transition-colors hover:text-ink"
                 >
                   {tag.label}
                 </Linkable>
@@ -104,25 +108,24 @@ export default function EntryCard({
         ) : null}
 
         {action ? (
-          /* The spacer grows to pin the link to the foot of the card, so
-             cards of different heights in one row still line up. */
-          <span className={`block min-h-6 ${sideBySide ? '' : 'flex-1'}`} aria-hidden="true" />
-        ) : null}
-
-        {action ? (
-          <div className="relative z-2 flex items-center pt-4">
-            <span className="absolute inset-x-0 top-0 h-px bg-rule-soft" aria-hidden="true" />
-            <Linkable
-              href={action.href}
-              className="inline-flex items-center gap-2 text-base tracking-[0.12em] text-brass uppercase"
-              linkedClassName="nudge transition-colors hover:text-brass-deep"
-            >
-              {action.label}
-              <Icon name="arrowRight" size={15} />
-            </Linkable>
-          </div>
+          <>
+            {/* Pins the link to the foot, so cards in one row line up. */}
+            <span className={`block min-h-6 ${sideBySide ? '' : 'flex-1'}`} aria-hidden="true" />
+            <div className="relative z-2 flex items-center">
+              <Linkable
+                href={action.href}
+                className="inline-flex items-center gap-2 font-sans text-sm font-medium text-ink"
+                linkedClassName="transition-colors hover:text-accent [&_svg]:text-muted [&_svg]:transition-transform [&:hover_svg]:translate-x-1"
+              >
+                {action.label}
+                <Icon name="arrowRight" size={16} />
+              </Linkable>
+            </div>
+          </>
         ) : null}
       </div>
     </Panel>
   )
+
+  return tilt ? <TiltCard className="h-full rounded-md">{card}</TiltCard> : card
 }

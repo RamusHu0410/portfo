@@ -89,4 +89,26 @@ export const SITES: Site[] = [
     logo: '/logos/trentu.png',
     result: 'Mentor',
   },
+  {
+    id: 'mcmaster',
+    name: 'McMaster University',
+    city: 'Hamilton',
+    lon: -79.919,
+    lat: 43.261,
+    hackathon: 'DeltaHacks',
+    logo: '/logos/mcmaster.png',
+  },
+  {
+    // Held off campus, at Polish Combatants' Hall on Beverley St, so it
+    // carries the event's own logo rather than a university crest.
+    id: 'onhacks',
+    name: 'ONHacks',
+    city: 'Toronto',
+    lon: -79.395,
+    lat: 43.657,
+    hackathon: 'ONHacks',
+    logo: '/logos/onhacks.png',
+    // Its true spot sits under the U of T crest, so it shifts west along the shore.
+    nudge: [-34, 6],
+  },
 ]
